@@ -1,22 +1,326 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Minhas músicas 🎧</title>
-<style>
-body { background: #1a1025; color: white; text-align: center; font-family: sans-serif; padding: 20px; margin: 0; }
-h1 { color: #c39bff; }
-p { color: #d9c8ff; }
-.musica { background: #2d1f45; margin: 15px auto; padding: 15px; border-radius: 20px; max-width: 350px; border: 1px solid #c39bff; }
-a { color: #c39bff; text-decoration: none; font-weight: bold; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil Neon</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f8f8fb;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #08090d;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .14;
+      background: repeating-radial-gradient(ellipse at 120% 65%, transparent 0 38px, #7d90a7 39px 40px, transparent 41px 65px);
+      transform: rotate(-8deg) scale(1.18);
+    }
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #0b0d18, #07080b);
+      overflow: hidden;
+    }
+    .topbar {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 11px 14px 8px;
+      background: #080a10;
+    }
+    .back {
+      width: 32px;
+      height: 42px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 38px;
+      line-height: 38px;
+    }
+    .search {
+      height: 50px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      border: 2px solid #aeb6c2;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #161822;
+    }
+    .search span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 13px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .search span::before { content: "⌕"; font-size: 25px; }
+    .search button {
+      height: 100%;
+      border: 0;
+      border-left: 1px solid #555d67;
+      background: transparent;
+      color: #fff;
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .profile-wrap { height: 490px; position: relative; }
+    .grid {
+      position: absolute;
+      left: 0;
+      top: 18px;
+      width: 72%;
+      height: 445px;
+      padding: 14px;
+      border: 1px solid rgba(156, 169, 191, .10);
+      background: rgba(12, 14, 24, .88);
+      z-index: 1;
+    }
+    .profile-card {
+      position: relative;
+      height: 404px;
+      border: 1px solid #272b38;
+      background: #10121b;
+      overflow: hidden;
+      padding: 26px 14px 12px;
+    }
+    .mini-art {
+      position: absolute;
+      left: 12px;
+      top: 26px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid #f2f5ff;
+      background: radial-gradient(circle at 50% 43%, #fafafa 0 13%, #202534 14% 31%, #08090d 32% 48%, #d7e0ea 49% 54%, #151827 55%);
+      box-shadow: 0 0 18px rgba(255,255,255,.25);
+      z-index: 3;
+    }
+    .banner {
+      height: 82px;
+      margin: 0 0 10px 76px;
+      display: grid;
+      place-items: center;
+      color: #050505;
+      background: linear-gradient(90deg, #df352f 0 70%, #f7f7f2 70% 72%, #0d0d10 72%);
+      clip-path: polygon(0 0, 100% 0, 100% 82%, 94% 100%, 0 100%);
+      font-family: Georgia, serif;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 7px;
+      text-shadow: 1px 1px #fff;
+    }
+    .columns { display: grid; grid-template-columns: 39% 61%; gap: 8px; }
+    .left-list, .right-copy {
+      font-size: 7px;
+      line-height: 1.55;
+      color: #cfd3de;
+    }
+    .left-list h3 { margin: 5px 0 2px; font-size: 10px; }
+    .left-list p { margin: 0 0 8px; color: #9da3af; }
+    .left-list ul { list-style: none; padding: 0; margin: 4px 0; }
+    .left-list li { margin: 3px 0; padding-left: 9px; position: relative; }
+    .left-list li::before { content: "◎"; position: absolute; left: 0; }
+    .nobots { height: 42px; margin-bottom: 7px; border-left: 3px solid #d63855; background: linear-gradient(90deg,#08090d,#182037,#08090d); }
+    .right-copy h4 { margin: 7px 0 3px; font-size: 8px; color: #f8f8fb; }
+    .right-copy p { margin: 0 0 5px; }
+    .side-art {
+      position: absolute;
+      right: -70px;
+      top: 102px;
+      width: 285px;
+      height: 365px;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 67% 44%, #f5f5f2 0 4%, transparent 5%),
+        radial-gradient(ellipse at 55% 48%, #e9edf3 0 12%, transparent 13%),
+        linear-gradient(145deg, transparent 0 39%, #090a0d 40% 58%, transparent 59%);
+      filter: drop-shadow(-10px 14px 10px #000);
+    }
+    .side-art::before {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 145px;
+      left: 74px;
+      top: 34px;
+      background: #090a0d;
+      clip-path: polygon(25% 0, 72% 0, 100% 48%, 78% 100%, 22% 100%, 0 46%);
+    }
+    .side-art::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 190px;
+      left: 64px;
+      top: 150px;
+      background: linear-gradient(145deg, #f1f3f3 0 45%, #15171c 46% 70%, #050608 71%);
+      clip-path: polygon(30% 0, 69% 0, 100% 38%, 82% 100%, 12% 100%, 0 42%);
+    }
+    .rank {
+      position: absolute;
+      right: 18px;
+      top: 118px;
+      z-index: 4;
+      font-family: Impact, Arial Black, sans-serif;
+      font-size: 39px;
+      line-height: .96;
+      text-align: center;
+      text-shadow: 3px 3px 0 #000;
+      transform: skew(-3deg);
+    }
+    .content {
+      position: relative;
+      z-index: 5;
+      background: rgba(6, 7, 9, .96);
+      min-height: 430px;
+      padding: 12px 13px 92px;
+    }
+    .handle { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+    .caption { font-size: 17px; line-height: 1.35; font-weight: 700; }
+    .caption p { margin: 3px 0; }
+    .caption .pink { color: #ffb2c7; }
+    .more { border: 0; background: transparent; color: #8d929d; padding: 5px 0; font-size: 16px; }
+    .actions {
+      position: absolute;
+      right: 10px;
+      top: 62px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 8;
+    }
+    .action { height: 43px; display: flex; flex-direction: column; align-items: center; font-size: 16px; font-weight: 800; }
+    .action i {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      border-radius: 50%;
+      background: #20232a;
+      font-size: 20px;
+      box-shadow: 0 2px 6px #000;
+    }
+    .action.avatar i {
+      width: 44px;
+      height: 44px;
+      border: 2px solid #fff;
+      background: radial-gradient(circle at 50% 30%, #eef4f7 0 18%, #181a20 19% 33%, #cfd7df 34% 38%, #11131a 39%);
+    }
+    .action.like i { background: #f02e4d; }
+    .dots { display: flex; justify-content: center; gap: 8px; margin: 8px 0 10px; }
+    .dots span { width: 7px; height: 7px; border-radius: 50%; background: #656872; }
+    .dots span:last-child { background: #dfe2e7; }
+    .commentbar {
+      position: fixed;
+      z-index: 20;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 84px;
+      display: grid;
+      grid-template-columns: 1fr 42px 42px 42px;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 16px;
+      background: rgba(7, 8, 12, .98);
+      border-top: 1px solid #1d2027;
+    }
+    .commentbar input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #282b33;
+      border-radius: 24px;
+      background: #17181d;
+      color: #ccc;
+      padding: 0 16px;
+      outline: none;
+      font-size: 14px;
+    }
+    .commentbar button { border: 0; background: transparent; color: #f5f5f7; font-size: 24px; height: 44px; }
+    @media (min-width: 431px) {
+      .app { margin: 24px auto; min-height: calc(100vh - 48px); border-radius: 24px; border: 1px solid #20242d; }
+      .commentbar { bottom: 24px; border-radius: 0 0 24px 24px; }
+    }
+  </style>
 </head>
 <body>
-<h1>🎧 Minhas músicas</h1>
-<p>As que eu escuto na praça</p>
-<div class="musica"><h2>1. Eu Quero Fazer Você Ficar</h2><p>Amor Secreto</p><a href="https://www.youtube.com/results?search_query=eu+quero+fazer+voce+ficar+amor+secreto">Ouvir no YouTube ▶</a></div>
-<div class="musica"><h2>2. Reflections</h2><p>The Neighbourhood</p><a href="https://www.youtube.com/results?search_query=reflections+the+neighbourhood">Ouvir no YouTube ▶</a></div>
-<div class="musica"><h2>3. Todo Mundo Ama o Sol</h2><p>Tarcís</p><a href="https://www.youtube.com/results?search_query=todo+mundo+ama+o+sol+tarcis">Ouvir no YouTube ▶</a></div>
-<p style="font-size:12px;">feita por mim 💜</p>
+  <main class="app">
+    <header class="topbar">
+      <button class="back" aria-label="Voltar">‹</button>
+      <div class="search"><span>Encontrar conteúdo relacionado</span><button>Procurar</button></div>
+    </header>
+    <section class="profile-wrap">
+      <div class="grid">
+        <article class="profile-card">
+          <div class="mini-art"></div>
+          <div class="banner">EDSON</div>
+          <div class="columns">
+            <div class="left-list">
+              <h3>Edson</h3>
+              <p>Estudante</p>
+              <p>Estudando constantemente</p>
+              <ul><li>Meu perfil</li><li>Interesses</li><li>Projetos favoritos</li></ul>
+            </div>
+            <div class="right-copy">
+              <div class="nobots"></div>
+              <h4>Quem sou eu</h4>
+              <p>Sou estudante de tecnologia e desenvolvo interfaces digitais para a internet. Gosto de código limpo, arte e música.</p>
+              <p>Este perfil reúne minhas ideias favoritas, projetos e experiências pessoais.</p>
+              <h4>O que faço</h4>
+              <p>Design • Desenvolvimento • Criatividade</p>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="side-art"></div>
+      <div class="rank">Top 2<br>Top 2</div>
+    </section>
+    <section class="content">
+      <p class="handle">t.me/edsonprofile</p>
+      <div class="caption">
+        <p><strong>MnogoDvoek.mp4</strong> &nbsp; Foto · <span class="pink">06-25</span></p>
+        <p>Inscreva-se tgk · t.me/p222222p22</p>
+        <p>#GitHub #design</p>
+        <p class="pink">* * Receita curta de panquecas * *</p>
+        <p>* * Ingredientes * * (para ~20 panquecas):</p>
+        <p>- Leite - 500 ml</p>
+        <p>- Farinha - 250-280 g</p>
+        <button class="more">Ver original</button>
+      </div>
+      <aside class="actions">
+        <div class="action avatar"><i></i></div>
+        <div class="action like"><i>♥</i><span>141</span></div>
+        <div class="action"><i>●●●</i><span>2</span></div>
+        <div class="action"><i>▰</i><span>78</span></div>
+        <div class="action"><i>➤</i><span>6</span></div>
+      </aside>
+    </section>
+    <nav class="commentbar">
+      <input type="text" placeholder="Adicionar comentário..." aria-label="Comentário">
+      <button aria-label="Imagem">▧</button>
+      <button aria-label="Emoji">☻</button>
+      <button aria-label="Microfone">◉</button>
+    </nav>
+  </main>
+  <div class="dots"><span></span><span></span><span></span><span></span><span></span></div>
 </body>
 </html>
